@@ -12,6 +12,8 @@ struct TransferTests {
             ("typed English", raw, "  to TEXTEDIT\n", .success(raw)),
             ("typed short command", raw, "TextEdit", .success(raw)),
             ("typed Thai synonym", raw, "คัดลอกไป TextEdit", .success(raw)),
+            ("typed English copy", raw, "copy to TextEdit", .success(raw)),
+            ("no switching during transfer", raw, "open Safari", .failure(.unknownCommand)),
             ("missing", nil, nil, .failure(.empty)),
             ("empty", "", mixed, .failure(.empty)),
             ("spaces", "  \n\t\u{A0}", nil, .failure(.empty)),

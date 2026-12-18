@@ -171,7 +171,7 @@ func closeFixture(_ window: AX, expected: String) {
     Thread.sleep(forTimeInterval: 0.25)
 }
 
-guard AXIsProcessTrusted() else { fail("The live test driver needs Accessibility permission. The app does not.") }
+guard AXIsProcessTrusted() else { fail("The live test driver needs Accessibility permission. The Safari Service itself does not.") }
 guard let safari = running("com.apple.Safari") else { fail("Open Safari.html first") }
 let count = Int(CommandLine.arguments.dropFirst().first ?? "10") ?? 10
 guard (1...10).contains(count) else { fail("Expected 1...10 cases") }
@@ -225,6 +225,20 @@ if CommandLine.arguments.contains("--typed") {
     }
     func prompt(_ number: Int, _ confirm: Bool) {
         guard let safari = running("com.apple.Safari") else { fail("No Safari") }
+        _ = fixture(safari)
+        // The previous transfer can leave TextEdit in front. Start the typed
+        // request from Safari, just like a user invoking the Services menu.
+        guard let browser = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Safari").first
+        else { fail("No Safari") }
+        if !browser.isActive, let url = browser.bundleURL {
+            let config = NSWorkspace.OpenConfiguration()
+            config.activates = true
+            NSWorkspace.shared.openApplication(at: url, configuration: config)
+            for _ in 0..<40 where !browser.isActive {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.08))
+            }
+            guard browser.isActive else { fail("Cannot activate Safari") }
+        }
         let before = windows()
         selectCase(number, in: safari)
         invokeDiveZap(safari)

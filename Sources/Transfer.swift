@@ -11,11 +11,8 @@ enum Transfer {
             return .failure(.empty)
         }
         guard !text.utf8.contains(0) else { return .failure(.invalid) }
-        if let command {
-            switch command.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
-            case "เอาที่เลือกไปใส่ textedit", "คัดลอกไป textedit", "to textedit", "textedit": break
-            default: return .failure(.unknownCommand)
-            }
+        if let command, LocalCommand.parse(command) != .transfer {
+            return .failure(.unknownCommand)
         }
         return .success(text)
     }
