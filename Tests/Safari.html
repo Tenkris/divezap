@@ -25,8 +25,15 @@
     ::selection { background-color: #b7efda; color: #102a23; }
     button { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 8px 15px; border: 1px solid #93baab; border-radius: 9px; color: var(--teal); font: inherit; font-size: 14px; font-weight: 600; background: #fff; cursor: pointer; }
     button:hover { background: #e3f5ed; }
-    button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    a { color: var(--teal); font-weight: 600; text-underline-offset: 4px; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
     .notice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #scroll, .step { min-height: 100vh; display: grid; align-content: center; gap: 12px; padding: 48px 0; border-top: 2px solid var(--ink); }
+    #scroll { margin-top: 40px; }
+    section h2 { font-size: clamp(24px, 4vw, 34px); color: var(--ink); }
+    .marker { color: var(--teal); font: 700 clamp(42px, 9vw, 96px)/1.1 ui-rounded, system-ui; }
+    .marker small { font-size: 0.35em; color: var(--muted); }
+    kbd { display: inline-block; background: #e3f5ed; border-radius: 6px; padding: 2px 8px; font: inherit; color: var(--ink); }
     @media (max-width: 550px) {
       main { padding-top: 24px; }
       h2 { align-self: center; }
@@ -36,12 +43,13 @@
   </style>
 </head>
 <body>
-  <main>
+  <main id="examples">
     <header>
       <div class="brand"><span class="mark" aria-hidden="true">↗</span>DiveZap <span class="path">Safari → TextEdit</span></div>
       <h1>ลองส่งข้อความไปยัง TextEdit</h1>
       <p>กด <strong>เลือกข้อความ</strong> หรือลากคลุมตัวอย่างด้วยตัวเอง แล้วไปที่เมนู <strong>Safari &gt; Services &gt; DiveZap to TextEdit</strong></p>
       <p>ตรวจว่าเอกสารใหม่มีเฉพาะข้อความที่เลือก ตัวอักษรและการขึ้นบรรทัดตรงกับต้นฉบับ แล้วลองข้อถัดไปจนครบ 10 ข้อ</p>
+      <p><a href="#scroll">ไปลองเลื่อนหน้าและหยุดกลางงาน ↓</a></p>
       <span class="notice" role="status" aria-live="polite"></span>
     </header>
     <article>
@@ -98,6 +106,32 @@
 We folded our umbrellas and waited for the first boat.</div>
       <button type="button" aria-controls="case-10" aria-label="เลือกข้อความข้อ 10">เลือกข้อความ</button>
     </article>
+    <section id="scroll">
+      <h2>ลองเลื่อนลง 3 หน้าใน Safari</h2>
+      <p>การเลื่อนหน้าต้องให้สิทธิ์ DiveZap ที่ <strong>System Settings → Privacy &amp; Security → Accessibility</strong> ก่อน</p>
+      <p>เปิดหน้านี้ไว้ใน Safari แล้วเลือก <strong>พิมพ์คำสั่ง…</strong> จากไอคอน DiveZap ในแถบเมนู พิมพ์คำสั่งใดคำสั่งหนึ่ง</p>
+      <p><kbd>เลื่อนลงทีละหน้า 3 ครั้ง</kbd> หรือ <kbd lang="en">scroll down 3 pages</kbd></p>
+      <p>ลองให้เลื่อนจนครบก่อน แล้วเริ่มใหม่อีกครั้ง คราวนี้กด <strong>หยุด</strong> บนแถบลอยเมื่อเห็นเลข 01</p>
+    </section>
+    <section class="step">
+      <div class="marker">01 <small>/ 03</small></div>
+      <h2>หยุดที่หน้าแรก</h2>
+      <p>กด <strong>หยุด</strong> บนแถบลอย หรือกด <kbd aria-label="Control Option Command จุด">⌃⌥⌘.</kbd> แล้วดูว่าหน้าจอหยุดอยู่ที่เดิมหรือไม่</p>
+      <p><a href="#scroll">กลับไปจุดเริ่มต้นเพื่อทดลองอีกครั้ง ↑</a></p>
+    </section>
+    <section class="step">
+      <div class="marker">02 <small>/ 03</small></div>
+      <h2>ลองสลับแอประหว่างเลื่อน</h2>
+      <p>เริ่มใหม่แล้วสลับไป TextEdit ระหว่างที่ Safari กำลังเลื่อน เมื่อกลับมาที่ Safari หน้านี้ควรหยุดอยู่ตรงที่สลับแอป</p>
+      <p>กลับมาด้วยคำสั่ง <kbd>เปิด Safari</kbd> หรือ <kbd lang="en">open Safari</kbd></p>
+      <p><a href="#scroll">กลับไปจุดเริ่มต้นเพื่อทดลองอีกครั้ง ↑</a></p>
+    </section>
+    <section class="step">
+      <div class="marker">03 <small>/ 03</small></div>
+      <h2>ลองเลื่อนกลับขึ้นไปหนึ่งหน้า</h2>
+      <p>พิมพ์ <kbd>เลื่อนขึ้นหนึ่งหน้า</kbd> หรือ <kbd lang="en">scroll up one page</kbd> แล้วตรวจว่าเห็นเลข 02</p>
+      <p><a href="#scroll">ลองเลื่อนอีกครั้ง ↑</a> · <a href="#examples">กลับไปเลือกข้อความที่ด้านบน ↑</a></p>
+    </section>
   </main>
   <script>
     const notice = document.querySelector('[role="status"]');
