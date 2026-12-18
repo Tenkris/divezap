@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Passage · ทดสอบ Safari → TextEdit</title>
+  <style>
+    :root { color-scheme: light; --ink: #17352f; --muted: #49665f; --line: #cedcd5; --teal: #006950; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Thonburi", sans-serif; color: var(--ink); background: #f9f9f4; }
+    main { width: min(820px, 90%); margin: 0 auto; padding: 42px 0 64px; }
+    header { padding-bottom: 24px; border-bottom: 2px solid var(--ink); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--teal); font-size: 18px; font-weight: 700; }
+    .mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--teal); color: white; font-size: 22px; }
+    .path { margin-left: auto; font-size: 14px; color: var(--muted); font-weight: 500; }
+    h1 { margin: 22px 0 8px; font-size: clamp(25px, 4vw, 35px); line-height: 1.35; }
+    p { margin: 4px 0; color: var(--muted); }
+    strong { color: var(--ink); }
+    article { display: grid; align-items: start; grid-template-columns: 1fr auto; gap: 7px 22px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+    h2 { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); font-weight: 600; }
+    h2 span { display: inline-block; min-width: 30px; color: var(--teal); font-variant-numeric: tabular-nums; }
+    article div { grid-column: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 18px; cursor: text; }
+    #case-8 { font: 16px/1.65 ui-monospace, Menlo, monospace; }
+    ::selection { background-color: #b7efda; color: #102a23; }
+    button { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 8px 15px; border: 1px solid #93baab; border-radius: 9px; color: var(--teal); font: inherit; font-size: 14px; font-weight: 600; background: #fff; cursor: pointer; }
+    button:hover { background: #e3f5ed; }
+    button:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .notice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 550px) {
+      main { padding-top: 24px; }
+      h2 { align-self: center; }
+      button { grid-row: 1; padding: 7px 10px; }
+      article div { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true">↗</span>Passage <span class="path">Safari → TextEdit</span></div>
+      <h1>ลองส่งข้อความไปยัง TextEdit</h1>
+      <p>กด <strong>เลือกข้อความ</strong> หรือลากคลุมตัวอย่างด้วยตัวเอง แล้วไปที่เมนู <strong>Safari &gt; Services &gt; Passage to TextEdit</strong></p>
+      <p>ตรวจว่าเอกสารใหม่มีเฉพาะข้อความที่เลือก ตัวอักษรและการขึ้นบรรทัดตรงกับต้นฉบับ แล้วลองข้อถัดไปจนครบ 10 ข้อ</p>
+      <span class="notice" role="status" aria-live="polite"></span>
+    </header>
+    <article>
+      <h2><span>01</span>ภาษาไทย</h2>
+      <div id="case-1">ร้านหนังสือริมคลองเปิดทุกวันยกเว้นวันจันทร์</div>
+      <button type="button" aria-controls="case-1" aria-label="เลือกข้อความข้อ 1">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>02</span>สระและวรรณยุกต์</h2>
+      <div id="case-2">พรุ่งนี้พี่อ้อยจะซื้อน้ำผึ้งกับข้าวเหนียวมะม่วงมาฝากน้อง ๆ</div>
+      <button type="button" aria-controls="case-2" aria-label="เลือกข้อความข้อ 2">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>03</span>ภาษาอังกฤษ</h2>
+      <div id="case-3">The last ferry leaves the old pier just before sunset.</div>
+      <button type="button" aria-controls="case-3" aria-label="เลือกข้อความข้อ 3">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>04</span>ไทยปนอังกฤษ</h2>
+      <div id="case-4">นัดทีม Design ที่ห้อง Maple ชั้น 3 ตอนบ่ายสองโมง</div>
+      <button type="button" aria-controls="case-4" aria-label="เลือกข้อความข้อ 4">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>05</span>ตัวเลขและสกุลเงิน</h2>
+      <div id="case-5">ยอดรวม ฿1,250.50 ลด 10% สำหรับสมาชิก ๕๐ คนแรก</div>
+      <button type="button" aria-controls="case-5" aria-label="เลือกข้อความข้อ 5">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>06</span>อีโมจิ</h2>
+      <div id="case-6">เสาร์นี้เจอกันที่สวน 🌿 ปั่นจักรยานด้วยกันนะ 🚴🏽‍♀️</div>
+      <button type="button" aria-controls="case-6" aria-label="เลือกข้อความข้อ 6">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>07</span>เครื่องหมายคำพูดและอักษรละติน</h2>
+      <div id="case-7">“Let’s meet at Café Lumière,” said Zoë.</div>
+      <button type="button" aria-controls="case-7" aria-label="เลือกข้อความข้อ 7">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>08</span>โค้ดในรูปข้อความธรรมดา</h2>
+      <div id="case-8">&lt;title&gt;Books &amp; Tea&lt;/title&gt;</div>
+      <button type="button" aria-controls="case-8" aria-label="เลือกข้อความข้อ 8">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>09</span>รายการหลายบรรทัด</h2>
+      <div id="case-9">• สมุดวาดรูป 2 เล่ม
+• ดินสอ 3 แท่ง
+• ยางลบ 1 ก้อน</div>
+      <button type="button" aria-controls="case-9" aria-label="เลือกข้อความข้อ 9">เลือกข้อความ</button>
+    </article>
+    <article>
+      <h2><span>10</span>สองย่อหน้าคั่นด้วยบรรทัดว่าง</h2>
+      <div id="case-10">ฝนหยุดตกตอนเราเดินมาถึงท่าเรือ แดดยามเช้าส่องลงบนผิวน้ำ
+
+We folded our umbrellas and waited for the first boat.</div>
+      <button type="button" aria-controls="case-10" aria-label="เลือกข้อความข้อ 10">เลือกข้อความ</button>
+    </article>
+  </main>
+  <script>
+    const notice = document.querySelector('[role="status"]');
+    for (const button of document.querySelectorAll('button[aria-controls]')) {
+      button.addEventListener('click', () => {
+        const sample = document.getElementById(button.getAttribute('aria-controls'));
+        const range = document.createRange();
+        range.selectNodeContents(sample);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        notice.textContent = 'เลือกข้อ ' + sample.id.slice(5) + ' แล้ว เปิดเมนู Safari แล้วเลือก Services';
+      });
+    }
+  </script>
+</body>
+</html>
