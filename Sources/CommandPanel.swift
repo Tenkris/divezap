@@ -7,6 +7,7 @@ final class CommandPanel: NSPanel {
     var onSubmit: ((String) -> Void)?
     var onStop: (() -> Void)?
     var shortcutAvailable = false
+    var voiceHint: String?
     private let stack = NSStackView()
     private let field = NSTextField()
     private let width: CGFloat = 444
@@ -54,12 +55,13 @@ final class CommandPanel: NSPanel {
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
-    func prompt(forSelection: Bool, error: String? = nil) {
+    func prompt(forSelection: Bool, error: String? = nil, correction: String? = nil, microphone: Bool = false) {
         reset()
         let cancel = button("ยกเลิก", #selector(stop))
         cancel.keyEquivalent = "\u{1b}"
         header(action: cancel)
-        if error == nil { field.stringValue = "" }
+        if let correction { field.stringValue = correction }
+        else if error == nil { field.stringValue = "" }
         field.placeholderString = forSelection ? "เอาที่เลือกไปใส่ TextEdit" : "เช่น เลื่อนลง 3 หน้า หรือ open Safari"
         let run = button(forSelection ? "เปิดเอกสารใหม่" : "เริ่ม", #selector(submit))
         run.keyEquivalent = "\r"
@@ -67,7 +69,9 @@ final class CommandPanel: NSPanel {
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         add(input)
 
-        if let error { add(label(error, color: .systemRed)) }
+        if let error { add(detail(error, color: .systemRed)) }
+        if microphone { add(button("เปิดการตั้งค่าไมโครโฟน…", #selector(microphoneSettings))) }
+        if let voiceHint { add(label(voiceHint)) }
         if forSelection {
             add(label("รับข้อความจาก Safari แล้ว  ·  พิมพ์ TextEdit เพื่อส่งไปยังเอกสารใหม่"))
         } else {
@@ -83,6 +87,24 @@ final class CommandPanel: NSPanel {
         present()
         makeKey()
         makeFirstResponder(field)
+    }
+
+    func voice(_ message: String, working: Bool) {
+        reset()
+        field.stringValue = ""
+        if isKeyWindow { resignKey() }
+        let action = button(working ? "หยุด" : "ปิด", #selector(stop))
+        action.hasDestructiveAction = working
+        header(action: action)
+        add(detail(message, color: .labelColor))
+        present()
+    }
+
+    private func detail(_ message: String, color: NSColor) -> NSTextField {
+        let view = NSTextField(wrappingLabelWithString: message)
+        view.preferredMaxLayoutWidth = width - 36
+        view.textColor = color
+        return view
     }
 
     func show(_ state: CommandState) {
@@ -119,9 +141,7 @@ final class CommandPanel: NSPanel {
             dismissSoon()
         case .failed(let reason):
             header(action: button("ปิด", #selector(stop)))
-            let detail = NSTextField(wrappingLabelWithString: reason.message)
-            detail.preferredMaxLayoutWidth = width - 36
-            add(detail)
+            add(detail(reason.message, color: .labelColor))
             if reason == .permission {
                 add(button("เปิดการตั้งค่า Accessibility…", #selector(settings)))
             }
@@ -202,6 +222,12 @@ final class CommandPanel: NSPanel {
     @objc private func stop() { onStop?() }
     @objc private func submit() { onSubmit?(field.stringValue) }
     @objc private func choose(_ sender: NSButton) { onSubmit?(sender.title) }
+    @objc private func microphoneSettings() {
+        stop()
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+            NSWorkspace.shared.open(url)
+        }
+    }
     @objc private func settings() {
         dismiss()
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {

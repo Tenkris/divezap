@@ -2,7 +2,7 @@
 
 **An open-source alternative to OpenAI Skydive for macOS, in early development.**
 
-DiveZap is an independent [Apache 2.0](LICENSE) project. It runs a small set of Thai and English commands on your Mac. Open Safari or TextEdit, scroll a Safari page, or send selected text to a new TextEdit document. These commands work offline without an API key. Voice and optional cloud assistance are planned.
+DiveZap is an independent [Apache 2.0](LICENSE) project. It runs a small set of Thai and English commands on your Mac. Open Safari or TextEdit, scroll a Safari page, or send selected text to a new TextEdit document. These commands work offline without an API key. Type commands or hold a shortcut to speak Thai and English with local WhisperKit transcription. Optional cloud assistance is planned.
 
 ## Build from source
 
@@ -15,6 +15,23 @@ make test
 make
 open .build/DiveZap.app
 ```
+
+## Push to talk
+
+The build fetches [WhisperKit 1.2.0](https://github.com/argmaxinc/argmax-oss-swift/tree/v1.2.0) with SwiftPM. For voice, install a multilingual model and its tokenizer once while online. The menu bar app never downloads them. You can skip this step for typing and Safari Services.
+
+```sh
+make voice-setup
+# Optional second model for comparison
+make voice-setup VOICE_MODEL=turbo
+```
+
+1. In the bolt menu, choose **เตรียมสั่งด้วยเสียง…** and allow microphone access. Wait for **พร้อมแล้ว**. Core ML can take minutes to prepare the model. Setup records no audio.
+2. Hold **⌃⌥⌘Space** (Control + Option + Command + Space). Wait for **กำลังฟัง**, say one command such as `เปิด Safari`, `Scroll ลงสองหน้า` or `scroll up two pages`, then release. Commands matching the local grammar run immediately. You can edit an unrecognized transcript or cancel it.
+3. For a selection, enable **พิมพ์คำสั่งก่อนเปิดเอกสาร**, select text in Safari, then choose **Safari → Services → DiveZap to TextEdit**. Hold the voice shortcut in the confirmation panel and say `copy to TextEdit`. Only the Service supplies a selection.
+4. Press **⌃⌥⌘.** or click **หยุด** to discard speech or cancel remaining work. Voice input is unavailable during a running command. Holding for 10 seconds cancels the clip. If the clip is silent, files are missing or microphone access is denied, you can still type.
+
+Small is the default when installed. Use **โมเดลเสียง** to switch models for this session. The installer verifies pinned files in `~/Library/Application Support/DiveZap/{small,turbo}`. Run it again to repair missing files. To uninstall a model, quit DiveZap and remove just that model's folder. Leave several GB free for Core ML temporary files, especially for Turbo. The [Argmax runtime](https://github.com/argmaxinc/argmax-oss-swift/blob/v1.2.0/LICENSE) and [Core ML models](https://huggingface.co/argmaxinc/whisperkit-coreml) are MIT licensed. Tokenizers come from [Whisper Small](https://huggingface.co/openai/whisper-small) and [Whisper Large v3](https://huggingface.co/openai/whisper-large-v3).
 
 ## Try the local commands
 
@@ -35,7 +52,15 @@ Click the bolt in the menu bar and choose **พิมพ์คำสั่ง…
 
 ## ลองใช้งาน
 
-DiveZap เป็นโครงการโอเพนซอร์สอิสระสำหรับผู้ใช้ Mac ที่ต้องการทางเลือกแทน OpenAI Skydive ตอนนี้สั่งงานได้ด้วยการพิมพ์ภาษาไทย อังกฤษ หรือผสมกัน เช่น `scroll ลง 3 หน้า` ทุกคำสั่งทำงานในเครื่อง
+DiveZap เป็นโครงการโอเพนซอร์สอิสระสำหรับผู้ใช้ Mac ที่ต้องการทางเลือกแทน OpenAI Skydive ตอนนี้สั่งงานได้ด้วยการพูดหรือพิมพ์ภาษาไทย อังกฤษ หรือผสมกัน เช่น `scroll ลง 3 หน้า` ทุกคำสั่งทำงานในเครื่อง
+
+### กดค้างเพื่อพูด
+
+1. เชื่อมต่ออินเทอร์เน็ตเพื่อติดตั้งโมเดลครั้งแรกด้วย `make voice-setup` จากโฟลเดอร์โปรเจกต์ หลังจากนั้นปิดเน็ตได้
+2. คลิกสายฟ้า เลือก **เตรียมสั่งด้วยเสียง…** อนุญาตไมค์ แล้วรอข้อความ **พร้อมแล้ว** ครั้งแรกอาจใช้เวลาหลายนาที ระหว่างเตรียมแอปจะยังไม่ฟัง
+3. กด **⌃⌥⌘Space** ค้างไว้ รอเห็น **กำลังฟัง** พูดว่า “เปิด Safari” หรือ “Scroll ลงสองหน้า” แล้วปล่อย ถ้าพูดเกิน 10 วินาที ระบบจะทิ้งเสียงทั้งชุด เมื่อแอปฟังไม่เข้าใจให้แก้ข้อความในช่องพิมพ์หรือยกเลิก
+4. หากต้องการส่งข้อความ ให้เปิด **พิมพ์คำสั่งก่อนเปิดเอกสาร** แล้วเรียกบริการจาก Safari ตามขั้นตอนด้านล่าง เมื่อเห็นช่องพิมพ์ให้กดค้างแล้วพูด “เอาที่เลือกไปใส่ TextEdit” หรือ “copy to TextEdit” หากฟังชื่อแอปผิด ให้พิมพ์ `TextEdit` แล้วกด Return
+5. ขณะฟัง ถอดเสียง หรือเลื่อนหน้า ให้กด **⌃⌥⌘.** หรือคลิก **หยุด** เพื่อยกเลิก ระหว่างทำงานแอปจะไม่รับคำสั่งเสียงแทรก
 
 ### เปิดแอป เลื่อนหน้า และหยุดกลางงาน
 
@@ -57,17 +82,31 @@ DiveZap เป็นโครงการโอเพนซอร์สอิส
 
 ## ขอบเขตและความเป็นส่วนตัว
 
-- รับทีละงาน ถ้ามีงานอยู่ให้หยุดหรือรอให้จบก่อน คำสั่งเปิดแอปจำกัดเฉพาะ Safari กับ TextEdit ไม่มีการเรียก shell จากข้อความที่พิมพ์ ไม่มีการเรียกบริการ AI หรือเก็บประวัติคำสั่ง
+- รับทีละงาน ถ้ามีงานอยู่ให้หยุดหรือรอให้จบก่อน คำสั่งเปิดแอปจำกัดเฉพาะ Safari กับ TextEdit ไม่ส่งคำสั่งไปยัง shell หรือบริการออนไลน์ และไม่เก็บประวัติคำสั่ง
 - เลื่อนทีละหนึ่งความสูงของพื้นที่เว็บ สูงสุด 3 ครั้ง เว้นช่วง 1.2 วินาทีระหว่างหน้า ตรวจแอป หน้าต่าง พื้นที่เว็บ และแถบเลื่อนก่อนทำแต่ละครั้ง หยุดเมื่อเปลี่ยนเป้าหมายหรือยืนยันการเลื่อนไม่ได้ บางเว็บที่เลื่อนเฉพาะกรอบด้านในอาจใช้ไม่ได้
 - สิทธิ์ Accessibility ของ macOS กว้างกว่าขอบเขตที่ DiveZap ใช้ ตัวแอปควบคุมเฉพาะแถบเลื่อนแนวตั้งของหน้า Safari ที่อยู่ด้านหน้า การเลื่อนไม่อ่านเนื้อหาหรือ URL ของเว็บ ปิดสิทธิ์ได้ที่ **System Settings → Privacy & Security → Accessibility** แอปลงนามแบบ ad hoc สำหรับใช้ในเครื่อง หลังสร้างใหม่อาจต้องเพิ่มสิทธิ์อีกครั้ง
-- คีย์ลัดหยุดลงทะเบียนเฉพาะปุ่มชุดเดียว ไม่ดักฟังการพิมพ์ปุ่มอื่น ไม่มีการขอสิทธิ์ไมโครโฟนหรือบันทึกหน้าจอ
+- ลงทะเบียนเฉพาะคีย์ลัดพูดและหยุด ไม่ดักฟังปุ่มอื่น ไม่บันทึกหน้าจอ ขอไมค์เมื่อเริ่มตั้งค่าเสียงเท่านั้น ปิดสิทธิ์ได้ที่ **System Settings → Privacy & Security → Microphone**
+- เสียงอยู่ในหน่วยความจำระหว่างประมวลผล ไม่มีการเขียนไฟล์เสียงจากไมค์หรือส่งเสียงไปเซิร์ฟเวอร์ เมื่อเริ่มฟังใน Safari แอปจะตรวจเป้าหมายการเลื่อนผ่าน Accessibility หากมีสิทธิ์ และจะตรวจซ้ำก่อนเลื่อน
 - [Services ของ macOS](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SysServices/Articles/properties.html) ให้ Safari ส่งข้อความที่เลือกมาโดยตรง ไม่อ่านคลิปบอร์ดหลัก ไม่ใช้ข้อความจากเว็บเป็นคำสั่ง ไม่อ่านข้อความจากภาพหรือ canvas
 - แอปสร้าง RTF จากตัวอักษรล้วนเพื่อให้ข้อความที่คล้าย HTML ยังแสดงตามตัวอักษร ส่งผ่าน [NSPerformService](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SysServices/Articles/using.html) ไปยังบริการสร้างเอกสารใหม่หนึ่งครั้ง ไม่จำลองการกดวางหรือแก้เอกสารเดิม บอร์ดชั่วคราวแยกแต่ละงานจะถูกคืนหลัง 30 วินาทีหรือเมื่อออกจากแอปตามปกติ
 - สถานะส่งสำเร็จหมายถึงส่งคำขอให้ระบบแล้ว แอปไม่ได้อ่านเอกสารกลับระหว่างใช้งานจริง ถ้า TextEdit แสดงข้อผิดพลาด ให้ตรวจหน้าต่างก่อนลองใหม่
 
 ## Tests
 
-`make test` runs parser, command runner, transfer and encoding tests without driving other apps. The two opt-in tests below use a local HTML fixture and require Accessibility access for the test runner. Use a test Mac, leave the fixture in front and avoid switching windows or copying text during the run.
+`make test` runs parser, command runner, transfer, encoding, audio conversion and voice cancellation tests without accessing the microphone or other apps.
+
+- `make live-shortcuts` with DiveZap closed checks registration, conflicts, repeated presses, release, Stop and teardown with in-process Carbon events.
+- `make voice-benchmark` and `make voice-benchmark VOICE_MODEL=turbo` use macOS Kanya and Samantha voices to generate 14 local WAV fixtures, then compare recognized commands against expected actions without executing them. Install the corresponding models first. The benchmark prints synthetic transcripts, load time, per-command latency and peak process RSS.
+
+### Voice results on one Apple Silicon Mac
+
+With network access denied to the test process, Small matched 9 of 11 supported synthetic commands and rejected all 3 unsupported ones. Two Thai sentences containing TextEdit were misheard. `Open TextEdit` and `Copy to TextEdit` worked in English. Model load took 41 s, first decoding took 1.10 s, median decoding for the remaining 13 clips took 1.12 s and peak test process RSS was 268 MiB. These figures exclude the microphone, app actions and separate system processes.
+
+On the original ten clips before adding vocabulary hints and speech normalization fixes, Small matched 3/10 and Turbo matched 4/10. Cold loads took about 47 s and 271 s respectively. With the changes, Small matched 8/10. A second Turbo run was stopped due to low disk space. Small is the provisional default. This is a development set used for tuning. Live Thai speakers and microphone input still need evaluation.
+
+### Safari and TextEdit
+
+The two opt-in tests below use a local HTML fixture and require Accessibility access for the test runner. Use a test Mac, leave the fixture in front and avoid switching windows or copying text during the run.
 
 ```sh
 # With DiveZap running, start at the top of the local fixture.

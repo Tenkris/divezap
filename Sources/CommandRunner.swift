@@ -41,7 +41,8 @@ final class CommandRunner {
     }
 
     @discardableResult
-    func start(_ command: LocalCommand, selection: String? = nil) -> Bool {
+    func start(_ command: LocalCommand, selection: String? = nil,
+               scrollTarget: Task<any ScrollSession, Error>? = nil) -> Bool {
         if command == .stop {
             stop()
             return true
@@ -59,7 +60,12 @@ final class CommandRunner {
                     try await actions.open(app)
                 case .scroll(let direction, let count):
                     guard (1...3).contains(count) else { throw ActionError.invalidCount }
-                    let target = try await actions.beginScrolling()
+                    let target: any ScrollSession
+                    if let scrollTarget {
+                        target = try await scrollTarget.value
+                    } else {
+                        target = try await actions.beginScrolling()
+                    }
                     for page in 1...count {
                         if page > 1 { try await Task.sleep(for: interval) }
                         try Task.checkCancellation()

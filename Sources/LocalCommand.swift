@@ -14,7 +14,7 @@ enum LocalCommand: Equatable, Sendable {
     case transfer
     case stop
 
-    // Parse only the command field. Selection text is never a source of commands.
+    // Parse only explicit user input. Selection text is never a source of commands.
     static func parse(_ input: String) -> LocalCommand? {
         let phrase = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             .split(whereSeparator: { $0 == " " || $0 == "\t" }).joined(separator: " ")
@@ -45,5 +45,22 @@ enum LocalCommand: Equatable, Sendable {
         case "3", "๓", "สาม", "three": return 3
         default: return nil
         }
+    }
+}
+
+extension LocalCommand {
+    // Speech can contain sentence punctuation and transliterated app names.
+    // Keep the same whole-command check and limits as typed input.
+    static func spoken(_ transcript: String) -> LocalCommand? {
+        var text = transcript.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if text.last == "." || text.last == "!" { text.removeLast() }
+        if text == "ยุด" { return .stop }
+        text = text.replacingOccurrences(of: ", ", with: " ")
+            .replacingOccurrences(of: "ทีแล้วหน้า", with: "ทีละหน้า")
+            .replacingOccurrences(of: "ทีและหน้า", with: "ทีละหน้า")
+            .replacingOccurrences(of: "ซาฟารี", with: "safari")
+            .replacingOccurrences(of: "text edit", with: "textedit")
+            .replacingOccurrences(of: "เท็กซ์เอดิท", with: "textedit")
+        return parse(text)
     }
 }
