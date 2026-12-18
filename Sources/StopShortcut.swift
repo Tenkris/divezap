@@ -1,52 +1,69 @@
 import Carbon.HIToolbox
 
-/// Register one chord with the system without monitoring other keystrokes.
 @MainActor
-final class StopShortcut {
+final class StopShortcut: RegisteredShortcut {
     static let label = "⌃⌥⌘."
-    private static let identifier = EventHotKeyID(signature: 0x445A4150, id: 1) // DZAP
-    private static weak var owner: StopShortcut?
-
-    private let onStop: @MainActor () -> Void
-    private var handler: EventHandlerRef?
-    private var hotKey: EventHotKeyRef?
 
     init?(onStop: @escaping @MainActor () -> Void) {
-        self.onStop = onStop
-        guard Self.owner == nil else { return nil }
+        super.init(id: 1, code: kVK_ANSI_Period) { pressed in
+            if pressed { onStop() }
+        }
+    }
+}
 
-        let target = GetApplicationEventTarget()
-        var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        let status = InstallEventHandler(target, { _, event, _ in
+/// Share one Carbon handler for the registered chords only. A conflict on
+/// one chord must never disable the other.
+@MainActor
+class RegisteredShortcut {
+    private static let signature: OSType = 0x445A4150 // DZAP
+    private static var handler: EventHandlerRef?
+    private static var callbacks: [UInt32: @MainActor (Bool) -> Void] = [:]
+    private let id: UInt32
+    private var hotKey: EventHotKeyRef?
+
+    init?(id: UInt32, code: Int, onEvent: @escaping @MainActor (Bool) -> Void) {
+        self.id = id
+        let modifiers = UInt32(controlKey | optionKey | cmdKey)
+        let key = EventHotKeyID(signature: Self.signature, id: id)
+        guard Self.callbacks[id] == nil,
+              RegisterEventHotKey(UInt32(code), modifiers, key, GetApplicationEventTarget(),
+                                  UInt32(kEventHotKeyExclusive), &hotKey) == noErr else { return nil }
+        guard Self.handler != nil || Self.installHandler() else {
+            invalidate()
+            return nil
+        }
+        Self.callbacks[id] = onEvent
+    }
+
+    private static func installHandler() -> Bool {
+        var types = [kEventHotKeyPressed, kEventHotKeyReleased].map {
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32($0))
+        }
+        let status = InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
             var key = EventHotKeyID()
             guard GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                                     nil, MemoryLayout<EventHotKeyID>.size, nil, &key) == noErr
             else { return OSStatus(eventNotHandledErr) }
+            let pressed = GetEventKind(event) == UInt32(kEventHotKeyPressed)
             return MainActor.assumeIsolated {
-                let expected = StopShortcut.identifier
-                guard let owner = StopShortcut.owner, key.signature == expected.signature, key.id == expected.id
+                guard key.signature == RegisteredShortcut.signature, let callback = RegisteredShortcut.callbacks[key.id]
                 else { return OSStatus(eventNotHandledErr) }
-                owner.onStop()
+                callback(pressed)
                 return noErr
             }
-        }, 1, &type, nil, &handler)
-        guard status == noErr else { return nil }
-
-        let modifiers = UInt32(controlKey | optionKey | cmdKey)
-        guard RegisterEventHotKey(UInt32(kVK_ANSI_Period), modifiers, Self.identifier,
-                                  target, UInt32(kEventHotKeyExclusive), &hotKey) == noErr else {
-            invalidate()
-            return nil
-        }
-        Self.owner = self
+        }, types.count, &types, nil, &handler)
+        return status == noErr
     }
 
-    func invalidate() {
-        if Self.owner === self { Self.owner = nil }
-        if let hotKey { UnregisterEventHotKey(hotKey) }
-        if let handler { RemoveEventHandler(handler) }
-        hotKey = nil
-        handler = nil
+    final func invalidate() {
+        guard let hotKey else { return }
+        UnregisterEventHotKey(hotKey)
+        self.hotKey = nil
+        Self.callbacks[id] = nil
+        if Self.callbacks.isEmpty, let handler = Self.handler {
+            RemoveEventHandler(handler)
+            Self.handler = nil
+        }
     }
 
     isolated deinit { invalidate() }

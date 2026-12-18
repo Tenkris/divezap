@@ -72,6 +72,16 @@ struct CommandRunnerTests {
         precondition(actions.pages == [.up] && states.last == .failed(.targetChanged))
         print("PASS changed target aborts remaining pages")
 
+        let original = FakeActions()
+        let target = Task<any ScrollSession, Error> { original }
+        original.targetValid = false
+        let previousCaptures = actions.captures
+        precondition(runner.start(down, scrollTarget: target))
+        await waitFor { !runner.isBusy }
+        precondition(states.last == .failed(.targetChanged) && original.pages.isEmpty)
+        precondition(previousCaptures == actions.captures && actions.pages == [.up])
+        print("PASS spoken scroll never recaptures a changed target")
+
         actions.denied = true
         precondition(runner.start(down))
         await waitFor { !runner.isBusy }
