@@ -1,6 +1,6 @@
 SHELL := /bin/sh
 BUILD ?= .build
-APP ?= $(BUILD)/Passage.app
+APP ?= $(BUILD)/DiveZap.app
 SWIFTC := xcrun swiftc -swift-version 6 -module-cache-path "$(BUILD)/Modules"
 .PHONY: all test live bundle
 all: bundle
@@ -19,7 +19,7 @@ bundle: | $(BUILD)
 	plutil -lint Info.plist
 	cp Info.plist "$(APP)/Contents/Info.plist"
 	cp Tests/Safari.html "$(APP)/Contents/Resources/Safari.html"
-	$(SWIFTC) -O -parse-as-library Sources/*.swift -o "$(APP)/Contents/MacOS/Passage"
+	$(SWIFTC) -O -parse-as-library Sources/*.swift -o "$(APP)/Contents/MacOS/DiveZap"
 	codesign --force --sign - "$(APP)"
 	codesign --verify --strict "$(APP)"
 

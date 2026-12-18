@@ -1,33 +1,43 @@
-# Passage · Safari → TextEdit
+# DiveZap
 
-Passage sends selected text from Safari to a new TextEdit document on your Mac. It runs offline and leaves your clipboard unchanged.
+**An open-source alternative to OpenAI Skydive for macOS, in early development.**
+
+DiveZap is an independent project licensed under [Apache 2.0](LICENSE). Our goal is to let you control Mac apps by voice or text, with everyday commands running locally and optional cloud assistance for more complex tasks.
+
+**What works today**
+
+Select text in Safari and send it to a new TextEdit document using a menu command or a short typed instruction in Thai or English. The app works offline, requires no API key, and leaves your clipboard unchanged.
+
+**Planned features**
+
+Voice input, AI planning, and support for more apps are on the roadmap. The current prototype only handles the Safari-to-TextEdit workflow.
 
 ## Build from source
 
-Use Xcode with Swift 6 on macOS 26. Quit any running copy of Passage before opening a new build.
+Use Xcode with Swift 6 on macOS 26. Quit any running copy of DiveZap before opening a new build.
 
 ```sh
-git clone https://github.com/Tenkris/passage.git
-cd passage
+git clone https://github.com/Tenkris/divezap.git
+cd divezap
 make test
 make
-open .build/Passage.app
+open .build/DiveZap.app
 ```
 
-Select text on a webpage, then choose **Safari → Services → Passage to TextEdit**. Save the new document with ⌘S. The menu bar app also includes a local sample page and an optional typed command prompt.
+Select text on a webpage, then choose **Safari → Services → DiveZap to TextEdit**. Save the new document with ⌘S. The menu bar app also includes a local sample page and an optional typed command prompt.
 
 ## ลองใช้งาน
 
-โปรแกรมทำงานในเครื่อง ไม่ต้องต่อเน็ตหรือมี API key หลังติดตั้ง รุ่นนี้รองรับการเลือกเมนูและการพิมพ์คำสั่ง ยังไม่มีการรับเสียงและการสรุปด้วย Cloud
+DiveZap เป็นโครงการโอเพนซอร์สอิสระที่กำลังพัฒนาเป็นทางเลือกสำหรับผู้ใช้ OpenAI Skydive บน Mac ตอนนี้ส่งข้อความที่เลือกใน Safari ไปยังเอกสารใหม่ใน TextEdit ได้ผ่านเมนูหรือคำสั่งพิมพ์ ทำงานออฟไลน์ได้โดยไม่ต้องใช้ API key ส่วนการสั่งด้วยเสียงและการใช้ AI วางแผนยังอยู่ในแผนพัฒนา
 
-1. สร้างแอปจากซอร์สตามขั้นตอนด้านบนแล้วเปิด **Passage.app** หนึ่งครั้ง ไอคอนข้อความพร้อมเครื่องหมายบวกจะอยู่ในแถบเมนูด้านบน แอปไม่มีหน้าต่างหลัก
-2. เปิดเว็บไซต์ใน Safari หรือตรงไอคอน Passage เลือก **เปิดหน้าทดลองใน Safari** แล้วกดปุ่ม **เลือกข้อความ** ข้างตัวอย่าง
-3. ไปที่แถบเมนู **Safari → Services → Passage to TextEdit** บน Mac ภาษาไทยให้มองหาเมนู **บริการ** ใต้ Safari
+1. สร้างแอปจากซอร์สตามขั้นตอนด้านบนแล้วเปิด **DiveZap.app** หนึ่งครั้ง ไอคอนข้อความพร้อมเครื่องหมายบวกจะอยู่ในแถบเมนูด้านบน แอปไม่มีหน้าต่างหลัก
+2. เปิดเว็บไซต์ใน Safari หรือตรงไอคอน DiveZap เลือก **เปิดหน้าทดลองใน Safari** แล้วกดปุ่ม **เลือกข้อความ** ข้างตัวอย่าง
+3. ไปที่แถบเมนู **Safari → Services → DiveZap to TextEdit** บน Mac ภาษาไทยให้มองหาเมนู **บริการ** ใต้ Safari
 4. TextEdit จะเปิดเอกสารใหม่พร้อมข้อความที่เลือก บันทึกเองด้วย ⌘S หากต้องการเก็บไว้
 
-**โหมดคำสั่งพิมพ์** จากไอคอน Passage เปิด **พิมพ์คำสั่งก่อนเปิดเอกสาร** แล้วทำข้อ 2–3 อีกครั้ง ลองพิมพ์ “เอาที่เลือกไปใส่ TextEdit”, “คัดลอกไป TextEdit”, “TextEdit” หรือ “to TextEdit” กดยกเลิกเพื่อไม่สร้างเอกสาร โหมดนี้ปิดอยู่เมื่อเริ่มแอปใหม่
+**โหมดคำสั่งพิมพ์** จากไอคอน DiveZap เปิด **พิมพ์คำสั่งก่อนเปิดเอกสาร** แล้วทำข้อ 2–3 อีกครั้ง ลองพิมพ์ “เอาที่เลือกไปใส่ TextEdit”, “คัดลอกไป TextEdit”, “TextEdit” หรือ “to TextEdit” กดยกเลิกเพื่อไม่สร้างเอกสาร โหมดนี้ปิดอยู่เมื่อเริ่มแอปใหม่
 
-ถ้าเมนูไม่ปรากฏ ให้ตรวจว่าเลือกข้อความจริงและเปิด Passage แล้ว ลองดูที่ System Settings → Keyboard → Keyboard Shortcuts → Services ค้นหา Passage to TextEdit และตรวจว่ารายการถูกเปิดอยู่ สามารถตั้งคีย์ลัดผ่านหน้าดังกล่าวได้เอง แอปไม่ได้เปลี่ยนคีย์ลัดระบบ
+ถ้าเมนูไม่ปรากฏ ให้ตรวจว่าเลือกข้อความจริงและเปิด DiveZap แล้ว ลองดูที่ System Settings → Keyboard → Keyboard Shortcuts → Services ค้นหา DiveZap to TextEdit และตรวจว่ารายการถูกเปิดอยู่ สามารถตั้งคีย์ลัดผ่านหน้าดังกล่าวได้เอง แอปไม่ได้เปลี่ยนคีย์ลัดระบบ
 
 ## วิธีทำงานและข้อจำกัด
 
@@ -41,13 +51,13 @@ Select text on a webpage, then choose **Safari → Services → Passage to TextE
 
 ## พัฒนาต่อ
 
-ต้องใช้ Xcode พร้อม Swift 6 บน macOS 26 หาก Passage รุ่นก่อนกำลังทำงานอยู่ ให้ออกจาก Passage ผ่านแถบเมนูก่อนเปิด build ใหม่
+ต้องใช้ Xcode พร้อม Swift 6 บน macOS 26 หาก DiveZap รุ่นก่อนกำลังทำงานอยู่ ให้ออกจาก DiveZap ผ่านแถบเมนูก่อนเปิด build ใหม่
 
 ไม่มีไลบรารีภายนอก โค้ดอยู่ใน Sources ส่วน Info.plist กำหนดเมนูรับข้อความจาก Safari ใช้สัญญาอนุญาต [Apache-2.0](LICENSE)
 
 ### ทดสอบกับแอปจริง
 
-ใช้ Mac สำหรับทดสอบที่มีสิทธิ์ Accessibility สำหรับโปรแกรมที่รันชุดทดสอบเท่านั้น เปิด Passage ในโหมดปกติแล้วเปิด [หน้าตัวอย่าง](Tests/Safari.html) ใน Safari ให้เป็นแท็บปัจจุบัน
+ใช้ Mac สำหรับทดสอบที่มีสิทธิ์ Accessibility สำหรับโปรแกรมที่รันชุดทดสอบเท่านั้น เปิด DiveZap ในโหมดปกติแล้วเปิด [หน้าตัวอย่าง](Tests/Safari.html) ใน Safari ให้เป็นแท็บปัจจุบัน
 
 ```sh
 open -a Safari Tests/Safari.html

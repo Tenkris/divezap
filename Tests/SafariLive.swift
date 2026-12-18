@@ -71,7 +71,7 @@ func press(_ el: AX, _ stage: String) {
 }
 func fixture(_ safari: AX) -> AX {
     guard let window = node(safari, "AXFocusedWindow"),
-        string(window, "AXTitle").contains("Passage · ทดสอบ Safari"),
+        string(window, "AXTitle").contains("DiveZap · ทดสอบ Safari"),
         let area = find(window, { string($0, "AXRole") == "AXWebArea" }),
         let url = attr(area, "AXURL") as? URL, url.isFileURL, url.lastPathComponent == "Safari.html"
     else { fail("Open the local Tests/Safari.html in Safari first") }
@@ -97,7 +97,7 @@ func selectCase(_ n: Int, in safari: AX) {
             }) != nil
     else { fail("Safari selection does not match the fixture") }
 }
-func invokePassage(_ safari: AX) {
+func invokeDiveZap(_ safari: AX) {
     guard let menu = children(node(safari, "AXMenuBar")).first(where: { string($0, "AXTitle") == "Safari" }) else {
         fail("No Safari menu")
     }
@@ -106,10 +106,10 @@ func invokePassage(_ safari: AX) {
             2,
             {
                 find(
-                    menu, { string($0, "AXTitle") == "Passage to TextEdit" && string($0, "AXRole") == "AXMenuItem" }
+                    menu, { string($0, "AXTitle") == "DiveZap to TextEdit" && string($0, "AXRole") == "AXMenuItem" }
                 )
             })
-    else { fail("Passage to TextEdit is absent from Safari Services") }
+    else { fail("DiveZap to TextEdit is absent from Safari Services") }
     guard (attr(item, "AXEnabled") as? Bool) == true else { fail("Service is disabled") }
     _ = fixture(safari)
     press(item, "service")
@@ -179,9 +179,12 @@ let clipboardVersion = NSPasteboard.general.changeCount
 var retained: AX?
 for n in 1...count {
     selectCase(n, in: safari)
-    let before = windows()
+    // AXWindows can omit the first sample while macOS switches Spaces.
+    // Keep its identity so it can never be mistaken for a new document.
+    var before = windows()
+    if let retained, !has(before, retained) { before.append(retained) }
     print("Run", n, "initial document windows", before.count)
-    invokePassage(safari)
+    invokeDiveZap(safari)
     let created = verify(samples[n - 1], before: before)
     print("Verified sample", n, "window count", before.count, "→", windows().count)
     guard NSPasteboard.general.changeCount == clipboardVersion else { fail("General clipboard changed") }
@@ -201,16 +204,17 @@ if let retained {
     print("PASS first document preserved")
 }
 if CommandLine.arguments.contains("--typed") {
-    guard let passage = running("org.passage.local.SafariTransfer") else { fail("Passage not running") }
-    guard let extra = node(passage, "AXExtrasMenuBar"), let item = children(extra).first else {
+    guard let diveZap = running("io.github.tenkris.divezap") else { fail("DiveZap not running") }
+    guard let extra = node(diveZap, "AXExtrasMenuBar"), let item = children(extra).first else {
         fail("No menu bar item")
     }
     func setTypedMode(_ desired: Bool) {
+        // The menu can open even when AXPress reports an error. Inspect the
+        // actual item before deciding whether the request succeeded.
         let status = AXUIElementPerformAction(item, "AXPress" as CFString)
-        guard status == .success || status == .cannotComplete else { fail("Opening menu") }
         guard let mode = waitFor(2, { find(item, { string($0, "AXTitle") == "พิมพ์คำสั่งก่อนเปิดเอกสาร" }) }) else {
             AXUIElementPerformAction(item, "AXCancel" as CFString)
-            fail("Missing typed mode item")
+            fail("Missing typed mode item (AXPress status \(status.rawValue))")
         }
         if !string(mode, "AXMenuItemMarkChar").isEmpty == desired {
             AXUIElementPerformAction(item, "AXCancel" as CFString)
@@ -223,12 +227,12 @@ if CommandLine.arguments.contains("--typed") {
         guard let safari = running("com.apple.Safari") else { fail("No Safari") }
         let before = windows()
         selectCase(number, in: safari)
-        invokePassage(safari)
+        invokeDiveZap(safari)
         guard
             let win = waitFor(
                 3,
                 {
-                    children(passage, "AXWindows").first {
+                    children(diveZap, "AXWindows").first {
                         find($0, { string($0, "AXRole") == "AXTextField" }) != nil
                     }
                 }),

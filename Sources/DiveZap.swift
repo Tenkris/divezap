@@ -1,10 +1,10 @@
 import AppKit
 
 @main @MainActor
-final class Passage: NSObject, NSApplicationDelegate {
+final class DiveZap: NSObject, NSApplicationDelegate {
     static func main() {
         let app = NSApplication.shared
-        let delegate = Passage()
+        let delegate = DiveZap()
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
     }
@@ -18,17 +18,17 @@ final class Passage: NSObject, NSApplicationDelegate {
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "text.badge.plus", accessibilityDescription: "Passage")
-        item.button?.toolTip = "Passage · Safari → TextEdit"
+        item.button?.image = NSImage(systemSymbolName: "text.badge.plus", accessibilityDescription: "DiveZap")
+        item.button?.toolTip = "DiveZap · Safari → TextEdit"
         let menu = NSMenu()
-        menu.addItem(withTitle: "Passage  ·  Safari → TextEdit", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "DiveZap  ·  Safari → TextEdit", action: nil, keyEquivalent: "")
         menu.addItem(withTitle: "เลือกข้อความใน Safari แล้วเปิด Services", action: nil, keyEquivalent: "")
-        menu.addItem(withTitle: "เลือก Passage to TextEdit", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "เลือก DiveZap to TextEdit", action: nil, keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "เปิดหน้าทดลองใน Safari", action: #selector(openFixture), keyEquivalent: "").target = self
         menu.addItem(withTitle: "พิมพ์คำสั่งก่อนเปิดเอกสาร", action: #selector(toggleMode(_:)), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "ออกจาก Passage", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "ออกจาก DiveZap", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         status = item
     }
@@ -56,7 +56,7 @@ final class Passage: NSObject, NSApplicationDelegate {
         defer { inProgress = false }
 
         guard case let .success(text) = Transfer.prepare(board.string(forType: .string), command: nil) else {
-            error.pointee = "เลือกข้อความใน Safari ก่อนเรียก Passage"
+            error.pointee = "เลือกข้อความใน Safari ก่อนเรียก DiveZap"
             return
         }
         if typedMode {
@@ -95,7 +95,7 @@ final class Passage: NSObject, NSApplicationDelegate {
 
     private func askForCommand() -> String? {
         let prompt = NSAlert()
-        prompt.messageText = "Passage"
+        prompt.messageText = "DiveZap"
         prompt.informativeText = "พิมพ์ “เอาที่เลือกไปใส่ TextEdit” หรือ “TextEdit” เพื่อเปิดข้อความในเอกสารใหม่"
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 324, height: 26))
         field.placeholderString = "พิมพ์คำสั่ง"
